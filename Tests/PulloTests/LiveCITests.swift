@@ -25,12 +25,32 @@ extension NotchBehavior {
             #expect(h.notch.liveCI?.othersRunning == 1)
         }
 
+        @Test func dropsBelowTheClosedNotchWhenShownBelowIt() async {
+            let idle = await NotchHarness()
+            let busy = await NotchHarness(mine: [Self.running("PR_1", minutesAgo: 1)])
+            busy.settings.liveCIPlacement = .below
+            let closed = busy.notch.layout.size(for: .closed)
+            #expect(closed.width == idle.notch.layout.size(for: .closed).width)
+            #expect(closed.height == idle.notch.layout.size(for: .closed).height + LiveCI.dropHeight)
+            #expect(busy.notch.layout.hitRect(for: .closed).height > idle.notch.layout.hitRect(for: .closed).height)
+        }
+
         @Test func widensTheClosedNotchWhileChecksRun() async {
             let idle = await NotchHarness()
             let busy = await NotchHarness(mine: [Self.running("PR_1", minutesAgo: 1)])
             #expect(idle.notch.liveCI == nil)
-            #expect(busy.notch.layout.size(for: .closed).width > idle.notch.layout.size(for: .closed).width)
+            let closed = busy.notch.layout.size(for: .closed)
+            #expect(closed.width > idle.notch.layout.size(for: .closed).width)
+            #expect(closed.height == idle.notch.layout.size(for: .closed).height)
             #expect(busy.notch.layout.hitRect(for: .closed).width > idle.notch.layout.hitRect(for: .closed).width)
+        }
+
+        @Test func growsWiderBelowANarrowNotchWhenTheLabelDoesNotFit() async {
+            let h = await NotchHarness(mine: [Self.running("PR_1", minutesAgo: 1)])
+            h.settings.liveCIPlacement = .below
+            h.notch.geometry.notchSize.width = 60
+            h.settings.liveCILabel = .both
+            #expect(h.notch.layout.size(for: .closed).width > 60)
         }
 
         @Test func staysHiddenWhenTurnedOffOrTheAccountIsMuted() async {

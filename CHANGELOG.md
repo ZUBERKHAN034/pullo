@@ -7,6 +7,25 @@ All notable changes to Pullo are listed here, newest first. The format follows [
 ### Added
 - You can turn off opening Pullo when you hover over the notch, so it won’t compete with other notch apps.
 
+## [0.12.2] - 2026-11-23
+
+### Fixed
+- Steps inside a job are back in the order they run, like on GitHub, so the next step sits right below the one running.
+
+## [0.12.1] - 2026-11-23
+
+### Changed
+- CI progress shows beside the notch again by default. To show it below the notch, choose Below the notch in Settings › Appearance.
+- Inside a job, the step that is running, or the last one that ran, is listed first, so you no longer scroll to see what is happening now. Steps that have not started stay at the end.
+
+## [0.12.0] - 2026-11-17
+
+### Changed
+- CI progress now shows below the notch, so it no longer covers the menu bar icons next to it. To keep it beside the notch, choose Beside the notch in Settings › Appearance.
+
+### Fixed
+- While checks are running, the notch no longer disappears for a second after you move the pointer away from the open panel.
+
 ## [0.11.4] - 2026-10-25
 
 ### Changed
@@ -320,7 +339,10 @@ All notable changes to Pullo are listed here, newest first. The format follows [
 - An alert stays open while the pointer is over it.
 - Clicks only land on the visible part of the notch. Everywhere else they go to the app behind it.
 
-[unreleased]: https://github.com/jordan-cod/pullo/compare/v0.11.4...HEAD
+[unreleased]: https://github.com/jordan-cod/pullo/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/jordan-cod/pullo/compare/v0.12.1...v0.12.2
+[0.12.1]: https://github.com/jordan-cod/pullo/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/jordan-cod/pullo/compare/v0.11.4...v0.12.0
 [0.11.4]: https://github.com/jordan-cod/pullo/compare/v0.11.3...v0.11.4
 [0.11.3]: https://github.com/jordan-cod/pullo/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/jordan-cod/pullo/compare/v0.11.1...v0.11.2

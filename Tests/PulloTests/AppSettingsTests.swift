@@ -22,6 +22,19 @@ struct AppSettingsTests {
         #expect(AppSettings(defaults: scratch.defaults).liveCILabel == .both)
     }
 
+    @Test func ciProgressShowsBesideTheNotchUntilBelowIsChosen() {
+        let scratch = ScratchDefaults()
+        #expect(AppSettings(defaults: scratch.defaults).liveCIPlacement == .beside)
+        AppSettings(defaults: scratch.defaults).liveCIPlacement = .below
+        #expect(AppSettings(defaults: scratch.defaults).liveCIPlacement == .below)
+    }
+
+    @Test func ciProgressIgnoresThePlacementSavedBy0120() {
+        let scratch = ScratchDefaults()
+        scratch.defaults.set("below", forKey: "liveCIPlacement")
+        #expect(AppSettings(defaults: scratch.defaults).liveCIPlacement == .beside)
+    }
+
     @Test func soundsChosenPerKindAreRemembered() {
         let scratch = ScratchDefaults()
         AppSettings(defaults: scratch.defaults).categorySounds = [.ciFailed: "Basso", .ciPassed: ""]
