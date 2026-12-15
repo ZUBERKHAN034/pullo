@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -50,6 +51,11 @@ def plan():
         run("git", "check-ref-format", ref)
         merge(ref)
         pending.append({"tag": tag, "title": f"Pullo fork — {release['tag_name']}", "prerelease": release["prerelease"], "upstream": release["html_url"]})
+    version = re.search(r"^## \[(\d+\.\d+\.\d+(?:-beta\.\d+)?)\]", Path("CHANGELOG.md").read_text(), re.MULTILINE)
+    if not version:
+        raise RuntimeError("No release version found in changelog")
+    with open(os.environ["GITHUB_ENV"], "a") as env:
+        env.write(f"FORK_VERSION={version.group(1)}\n")
     sha = run("git", "rev-parse", "HEAD")
     snapshot = f"fork-sync-{sha}"
     if snapshot not in existing:

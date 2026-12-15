@@ -39,6 +39,7 @@ jobs:
             -project Pullo.xcodeproj -scheme Pullo -configuration Release \
             -derivedDataPath "$RUNNER_TEMP/ForkBuild" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/packages" \
+            MARKETING_VERSION="$FORK_VERSION" \
             CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
             CODE_SIGNING_ALLOWED=NO
 
