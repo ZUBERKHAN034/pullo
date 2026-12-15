@@ -4,6 +4,9 @@ All notable changes to Pullo are listed here, newest first. The format follows [
 
 ## [Unreleased]
 
+### Fixed
+- Fork downloads preserve the complete app bundle and do not replace your fork with upstream automatic updates.
+
 ### Added
 - You can turn off opening Pullo when you hover over the notch, so it won’t compete with other notch apps.
 

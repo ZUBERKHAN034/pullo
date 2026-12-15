@@ -30,7 +30,7 @@ final class AppDependencies {
             prSource: prSource,
             runSource: runSource,
             system: LiveSystemActions(),
-            updater: demo == nil ? Updater() : nil,
+            updater: demo == nil && Bundle.main.object(forInfoDictionaryKey: "PulloForkBuild") as? Bool != true ? Updater() : nil,
             demo: demo
         )
     }

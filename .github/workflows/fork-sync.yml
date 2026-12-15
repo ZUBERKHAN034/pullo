@@ -1,0 +1,56 @@
+name: Sync upstream and release fork
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-sync-release
+  cancel-in-progress: false
+
+jobs:
+  sync-build-release:
+    if: github.repository == 'ZUBERKHAN034/pullo'
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream and find pending releases
+        id: plan
+        run: python3 .github/fork/sync.py plan
+
+      - name: Build and test the merged sources
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          swift build -Xswiftc -warnings-as-errors
+          swift test
+          xcodebuild build \
+            -project Pullo.xcodeproj -scheme Pullo -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/ForkBuild" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/packages" \
+            CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package and verify the app
+        if: steps.plan.outputs.pending == 'true'
+        run: bash .github/fork/package.sh "$RUNNER_TEMP/ForkBuild/Build/Products/Release/Pullo.app" "$RUNNER_TEMP/fork-assets"
+
+      - name: Push validated merge and publish releases
+        if: steps.plan.outputs.pending == 'true'
+        run: python3 .github/fork/sync.py publish
+
+      - name: Report failure
+        if: failure()
+        run: |
+          echo 'Sync or release failed. No conflict is resolved automatically and no force push is used. Inspect this run before resolving conflicts or retrying.' >> "$GITHUB_STEP_SUMMARY"
